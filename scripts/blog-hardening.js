@@ -32,6 +32,28 @@ function harden(html) {
   result=result.replace(/❤️感谢\s*<strong><span id="busuanzi_value_site_uv">99\+<\/span><\/strong>\s*小伙伴的\s*<strong><span id="busuanzi_value_site_pv">99\+<\/span><\/strong>\s*次光临！❤️/g,
     '访客数（UV）：<strong><span id="busuanzi_value_site_uv" title="第三方统计未返回时显示 —">—</span></strong> · 浏览次数（PV）：<strong><span id="busuanzi_value_site_pv" title="第三方统计未返回时显示 —">—</span></strong>');
   result=result.replace('<span id="busuanzi_value_page_pv">0</span>','<span id="busuanzi_value_page_pv" title="第三方统计未返回时显示 —">—</span>');
+  // Clipboard buttons are installed at DOM ready. Defer (not async) so
+  // ClipboardJS runs before the existing deferred main.js in document order.
+  result = result.replace('<script src="https://cdnjs.loli.net/ajax/libs/clipboard.js/2.0.4/clipboard.min.js" async></script>',
+    '<script src="https://cdnjs.loli.net/ajax/libs/clipboard.js/2.0.4/clipboard.min.js" defer></script>');
+  // Preserve published fragment URLs when marked 6.3 decodes HTML entities
+  // before making heading IDs. Only these three canonical articles and known
+  // historical fragments are affected; article Markdown remains untouched.
+  const legacyFragments = [
+    ['/2023/05/10/QGC%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/', [
+      ['上游QGC发布-分支策略','上游QGC发布-x2F-分支策略'],
+      ['自定义构建-发布类型','自定义构建-x2F-发布类型']
+    ]],
+    ['/2023/05/09/QGC%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/', [['Q-A','Q-amp-A']]],
+    ['/2023/06/09/QGC%20%E9%94%99%E8%AF%AF%E6%97%A5%E5%BF%97/', [['Q-A','Q-amp-A']]]
+  ];
+  for (const [url, fragments] of legacyFragments) {
+    if (!result.includes('<link rel="canonical" href="https://cccccrz.github.io'+url+'">')) continue;
+    for (const [current, historical] of fragments) {
+      result = result.replace('id="'+current+'"','id="'+historical+'"')
+        .replaceAll('href="#'+current+'"','href="#'+historical+'"');
+    }
+  }
   // Theme upgrades must not silently restore unsafe output.
   if(result.includes(OLD)||result.includes('maximum-scale=1')||result.includes('data.hitokoto+"</strong>"')||/id="busuanzi_value_site_(?:uv|pv)">99\+/.test(result))throw new Error('Blog hardening output invariant failed; review upgraded theme templates.');
   return result;
