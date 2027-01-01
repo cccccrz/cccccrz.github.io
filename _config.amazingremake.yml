@@ -389,4 +389,4 @@ busuanzi_only_count: false
 has_live_2D_switch: false
 
 # Whether to activate pjax plugin
-use_pjax: true
+use_pjax: false
