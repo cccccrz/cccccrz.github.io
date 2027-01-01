@@ -89,6 +89,7 @@ navbar:
     # 导航菜单项 
     menu:
         首页: /
+        项目: /projects/
         文章归档: /archives
         分类: /categories
         标签: /tags
@@ -229,6 +230,8 @@ widgets:
     # Names and URLs of the sites
     links:
       Hexo: https://hexo.io
+      电子工程知识图谱: https://cccccrz.github.io/elettronica-open-atlas/
+      AI 工程工作流: https://github.com/cccccrz/ai-engineering-workflows-open
     show_mode: default
 
   # Latest comment widget configurations
